@@ -16,6 +16,11 @@ class VideoOut(BaseModel):
     frame_interval: float
     job_id: str | None = None
     detail: str = ""
+    context: str = ""
+    ai_mode: bool = False
+    frame_count: int = 0
+    segment_count: int = 0
+    device: str = "cpu"
 
 
 class MomentOut(BaseModel):
@@ -27,6 +32,9 @@ class MomentOut(BaseModel):
     frame_url: str | None = None
     kind: str
     score: float | None = None
+    distance: float | None = None
+    preferred: bool = False
+    reasoning: str = ""
 
 
 class JobOut(BaseModel):
@@ -43,7 +51,24 @@ class HealthOut(BaseModel):
     videos: int
 
 
+class WorkflowStepOut(BaseModel):
+    id: str
+    title: str
+    detail: str = ""
+    engine: str = ""
+    active: bool = True
+
+
+class SettingsOut(BaseModel):
+    groq_configured: bool
+    groq_key_masked: str = ""
+
+
 class MomentListOut(BaseModel):
     video_id: str
     query: str = ""
+    context: str = ""
+    ai_mode: bool = False
+    groq_active: bool = False
+    workflow: list[WorkflowStepOut] = Field(default_factory=list)
     moments: list[MomentOut] = Field(default_factory=list)

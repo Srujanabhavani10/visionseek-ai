@@ -17,6 +17,11 @@ export type Video = {
   createdAt: string;
   frameInterval: number;
   detail: string;
+  context: string;
+  aiMode: boolean;
+  frameCount: number;
+  segmentCount: number;
+  device: string;
 };
 
 export type Moment = {
@@ -28,10 +33,33 @@ export type Moment = {
   frameUrl: string | null;
   kind: string;
   score: number | null;
+  distance: number | null;
+  preferred: boolean;
+  reasoning: string;
+};
+
+export type WorkflowStep = {
+  id: string;
+  title: string;
+  detail: string;
+  engine: string;
+  active: boolean;
+};
+
+export type SearchResult = {
+  moments: Moment[];
+  workflow: WorkflowStep[];
+  groqActive: boolean;
+  context: string;
 };
 
 export type Health = {
   status: string;
   ffmpeg: boolean;
   videos: number;
+};
+
+export type StudioSettings = {
+  groqConfigured: boolean;
+  groqKeyMasked: string;
 };

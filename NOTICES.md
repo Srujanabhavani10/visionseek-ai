@@ -22,6 +22,7 @@ Licences below were read from the installed package metadata (Python) or the pac
 | pillow | MIT-CMU |
 | av | BSD-3-Clause |
 | safetensors | Apache-2.0 |
+| yt-dlp | Unlicense |
 
 Apache-2.0 software remains under that licence. Its notices and the Apache licence text ship inside those installations.
 

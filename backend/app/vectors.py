@@ -11,6 +11,30 @@ from app.settings import EMBED_MODEL
 _encoder = None
 
 
+def rank_l2(query: np.ndarray, matrix: np.ndarray, limit: int) -> list[tuple[int, float]]:
+    """Return the nearest rows by Euclidean distance on normalized vectors.
+
+    This is the same comparison as a flat L2 index: smaller distance is closer.
+    """
+    if limit <= 0 or matrix.size == 0 or query.size == 0:
+        return []
+    query_vector = np.asarray(query, dtype=np.float32).reshape(-1)
+    table = np.asarray(matrix, dtype=np.float32)
+    if table.ndim != 2 or table.shape[1] != query_vector.shape[0]:
+        return []
+    query_norm = float(np.linalg.norm(query_vector))
+    if query_norm == 0:
+        return []
+    query_vector = query_vector / query_norm
+    row_norms = np.linalg.norm(table, axis=1, keepdims=True)
+    row_norms[row_norms == 0] = 1.0
+    normalized = table / row_norms
+    distances = np.linalg.norm(normalized - query_vector, axis=1)
+    count = min(limit, distances.shape[0])
+    chosen = np.argsort(distances)[:count]
+    return [(int(index), float(distances[index])) for index in chosen]
+
+
 def rank(query: np.ndarray, matrix: np.ndarray, limit: int) -> list[tuple[int, float]]:
     if limit <= 0 or matrix.size == 0 or query.size == 0:
         return []

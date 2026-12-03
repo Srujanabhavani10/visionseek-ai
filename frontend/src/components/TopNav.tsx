@@ -2,16 +2,21 @@ export type StudioView = "landing" | "upload" | "studio";
 
 type Props = {
   view: StudioView;
+  aiMode: boolean;
+  groqReady: boolean;
+  indexed: boolean;
   onView: (view: StudioView) => void;
+  onMode: (aiMode: boolean) => void;
+  onOpenKey: () => void;
 };
 
-export function TopNav({ view, onView }: Props) {
+export function TopNav({ view, aiMode, groqReady, indexed, onView, onMode, onOpenKey }: Props) {
   return (
     <header className="nav">
       <button type="button" className="logo" onClick={() => onView("landing")}>
         <span className="logo-mark" aria-hidden="true">
           <svg viewBox="0 0 24 24">
-            <path d="M8 4.5h3.2v6.2H8zM12.8 8.2H16V15h-3.2zM8 13.2h3.2V19H8z" />
+            <path d="M12 3 5 6v6c0 4.2 2.8 7.2 7 9 4.2-1.8 7-4.8 7-9V6z" />
           </svg>
         </span>
         Vision <span>/ Seek</span>
@@ -28,16 +33,23 @@ export function TopNav({ view, onView }: Props) {
             {label}
           </button>
         ))}
-      </nav>
-      <div className="nav-actions">
-        <button type="button" className="new-video" onClick={() => onView("upload")}>
-          + New Video
+        <div className="mode-toggle" role="group" aria-label="Engine mode">
+          <button type="button" className={aiMode ? "" : "on-local"} onClick={() => onMode(false)}>
+            Non-AI (Local)
+          </button>
+          <button type="button" className={aiMode ? "on-ai" : ""} onClick={() => onMode(true)}>
+            AI Mode (Groq)
+          </button>
+        </div>
+        {indexed ? (
+          <button type="button" className="new-video" onClick={() => onView("upload")}>
+            + New Video
+          </button>
+        ) : null}
+        <button type="button" className={groqReady ? "groq-pill on" : "groq-pill"} onClick={onOpenKey}>
+          {groqReady ? "Groq key set" : "Connect Groq"}
         </button>
-        <span className="local-pill">
-          <i />
-          Local AI studio
-        </span>
-      </div>
+      </nav>
     </header>
   );
 }

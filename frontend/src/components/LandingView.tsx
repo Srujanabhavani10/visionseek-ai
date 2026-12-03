@@ -1,8 +1,10 @@
 type Props = {
+  indexed: boolean;
   onStart: () => void;
+  onStudio: () => void;
 };
 
-export function LandingView({ onStart }: Props) {
+export function LandingView({ indexed, onStart, onStudio }: Props) {
   return (
     <section className="landing">
       <div className="hero-grid">
@@ -13,17 +15,25 @@ export function LandingView({ onStart }: Props) {
             <span>Not the whole video.</span>
           </h1>
           <p className="lede">
-            Pinpoint exact scenes or spoken lines, then jump the playhead there. Speech is transcribed
-            and frames are captioned on this machine.
+            Pinpoint exact scenes or spoken lines, then jump the playhead there. Non-AI mode stays on
+            this machine. AI mode uses a Groq key for vision captions and a reasoned pick.
           </p>
-          <button type="button" className="primary" onClick={onStart}>
-            <Spark /> Build Video Index <span aria-hidden="true">›</span>
-          </button>
+          <div className="cta-row">
+            <button type="button" className="primary" onClick={onStart}>
+              <Spark /> Build Video Index <span aria-hidden="true">›</span>
+            </button>
+            {indexed ? (
+              <button type="button" className="ghost" onClick={onStudio}>
+                Open Studio <span aria-hidden="true">›</span>
+              </button>
+            ) : null}
+          </div>
         </div>
         <div className="orbit" aria-hidden="true">
           <span className="float-card one">00:04.2</span>
           <span className="float-card two">00:12.8</span>
-          <span className="float-card three">00:41.0</span>
+          <span className="float-card three">00:27.5</span>
+          <span className="float-card four">00:41.0</span>
           <div className="source-card">
             <span className="play-orb">
               <svg viewBox="0 0 24 24">
@@ -35,27 +45,18 @@ export function LandingView({ onStart }: Props) {
         </div>
       </div>
       <div className="feature-block">
-        <h2>Engineered for instant video search</h2>
-        <p>Speech, pictures, and timestamps stay on your computer.</p>
+        <h2>Engineered for dual search intelligence</h2>
+        <p>Run locally by default, or turn on AI mode after saving a Groq key.</p>
         <div className="feature-row">
           <article>
-            <span className="icon">
-              <svg viewBox="0 0 24 24">
-                <path d="M5 10a7 7 0 0 1 14 0M8 13a4 4 0 0 1 8 0M12 16v3" />
-              </svg>
-            </span>
-            <strong>Speech with timestamps</strong>
-            <small>Every spoken line keeps the time it was said.</small>
+            <span className="icon">CPU</span>
+            <strong>Non-AI mode</strong>
+            <small>Whisper, BLIP, and a flat L2 index run here. That search does not call Groq.</small>
           </article>
           <article>
-            <span className="icon">
-              <svg viewBox="0 0 24 24">
-                <path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z" />
-                <circle cx="12" cy="12" r="2.4" />
-              </svg>
-            </span>
-            <strong>Captions for frames</strong>
-            <small>Sampled pictures are described so a scene can be found.</small>
+            <span className="icon">AI</span>
+            <strong>AI mode (Groq)</strong>
+            <small>With a saved key, Groq vision captions frames and can choose the preferred moment.</small>
           </article>
           <article>
             <span className="icon">
@@ -63,8 +64,8 @@ export function LandingView({ onStart }: Props) {
                 <path d="M12 3 5 6v6c0 4.2 2.8 7.2 7 9 4.2-1.8 7-4.8 7-9V6z" />
               </svg>
             </span>
-            <strong>Local by default</strong>
-            <small>The index is built here. The video is not sent to a hosted model.</small>
+            <strong>Local storage</strong>
+            <small>The video, frames, and embeddings stay in this studio until you replace them.</small>
           </article>
         </div>
       </div>

@@ -21,4 +21,4 @@ CAPTION_MODEL = os.environ.get(
 EMBED_MODEL = os.environ.get(
     "VISIONSEEK_EMBED_MODEL", "sentence-transformers/all-MiniLM-L6-v2"
 )
-DEFAULT_INTERVAL = 4.0
+DEFAULT_INTERVAL = 5.0

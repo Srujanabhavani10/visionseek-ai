@@ -1,17 +1,17 @@
 # VisionSeek AI
 
-VisionSeek AI is a local studio for finding a moment inside a video. It transcribes speech, captions sampled frames, and ranks both with embeddings so a short description can move the playhead to the right time.
+VisionSeek AI is a local studio for finding a moment inside a video. It transcribes speech, captions sampled frames, and ranks both by embedding distance so a short description can move the playhead to the right time. AI mode can send frames and a search shortlist to Groq when a key is saved on this machine.
 
 Processing stays on the machine that runs the app. Videos are not sent to a hosted model API.
 
 ## Features
 
-- Upload mp4, mov, webm, mkv, or m4v files up to 700 MB
-- Timestamped speech transcription
-- Natural-language captions for frames sampled on a chosen interval
-- Semantic search across what was said and what was on screen
+- Upload an mp4, mov, webm, mkv, or m4v file up to 700 MB, or index a public video link
+- Local mode transcribes speech, captions frames, and ranks moments with flat L2 distance
+- AI mode, after a Groq key is saved on this machine, captions frames with Groq vision and can rerank a search
+- An optional video context is mixed into AI-mode search
 - Click a result to seek the player
-- A library of more than one video, with indexing progress and delete
+- One current video, with indexing progress and replace
 
 ## Screenshots
 
@@ -38,7 +38,7 @@ flowchart LR
   scenes --> moments
   moments --> vectors[MiniLM embeddings]
   vectors --> disk[Local library]
-  query[Search text] --> rank[Cosine rank]
+  query[Search text] --> rank[L2 rank]
   disk --> rank
   rank --> player[Seek the player]
 ```
@@ -54,7 +54,7 @@ The browser talks only to the FastAPI process. Vite proxies `/api` during develo
 - FFmpeg for audio and stills
 - faster-whisper for speech
 - Salesforce BLIP for frame captions
-- sentence-transformers MiniLM and a NumPy cosine index
+- sentence-transformers MiniLM and a local flat L2 index
 
 ## Requirements
 
