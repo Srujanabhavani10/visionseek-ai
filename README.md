@@ -15,17 +15,17 @@ Processing stays on the machine that runs the app. Videos are not sent to a host
 
 ## Screenshots
 
-The empty studio:
+Landing:
 
-![VisionSeek studio before a video is added](docs/screenshots/studio.png)
+![VisionSeek landing](docs/screenshots/landing.png)
 
-A video after indexing, with its moments beside the player:
+Upload:
 
-![Indexed video and moment list](docs/screenshots/moments.png)
+![Build an index from a local video](docs/screenshots/upload.png)
 
-A meaning search, and the playhead after choosing a match:
+Studio, with search results beside the player:
 
-![Search results for a spoken phrase](docs/screenshots/search.png)
+![Timeline player and moment search](docs/screenshots/studio.png)
 
 ## Architecture
 

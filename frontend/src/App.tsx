@@ -1,25 +1,27 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { deleteVideo, fetchHealth, fetchLibrary, fetchMoments, fetchVideo, uploadVideo } from "./api";
-import { LibraryPane } from "./components/LibraryPane";
-import { MomentPane } from "./components/MomentPane";
-import { StagePane } from "./components/StagePane";
+import { LandingView } from "./components/LandingView";
+import { StudioView } from "./components/StudioView";
+import { TopNav, type StudioView as ViewName } from "./components/TopNav";
+import { UploadView } from "./components/UploadView";
 import type { Moment, Video } from "./types";
 
 export function App() {
   const playerRef = useRef<HTMLVideoElement>(null);
+  const [view, setView] = useState<ViewName>("landing");
   const [videos, setVideos] = useState<Video[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [moments, setMoments] = useState<Moment[]>([]);
   const [query, setQuery] = useState("");
   const [activeQuery, setActiveQuery] = useState("");
-  const [interval, setIntervalSeconds] = useState(4);
+  const [interval, setIntervalSeconds] = useState(5);
   const [uploading, setUploading] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const [ffmpeg, setFfmpeg] = useState(true);
   const [playhead, setPlayhead] = useState(0);
+  const [selectedTime, setSelectedTime] = useState<number | null>(null);
   const [loadingMoments, setLoadingMoments] = useState(false);
 
-  const selected = videos.find((video) => video.id === selectedId) ?? null;
+  const selected = videos.find((video) => video.id === selectedId) ?? videos[0] ?? null;
 
   const replaceVideo = useCallback((next: Video) => {
     setVideos((current) => current.map((video) => (video.id === next.id ? next : video)));
@@ -28,10 +30,10 @@ export function App() {
   useEffect(() => {
     let cancelled = false;
     Promise.all([fetchHealth(), fetchLibrary()])
-      .then(([health, library]) => {
+      .then(([, library]) => {
         if (cancelled) return;
-        setFfmpeg(health.ffmpeg);
         setVideos(library);
+        setSelectedId((current) => current ?? library[0]?.id ?? null);
       })
       .catch((error: unknown) => {
         if (!cancelled) setNotice(error instanceof Error ? error.message : "Could not reach the API.");
@@ -73,14 +75,6 @@ export function App() {
     };
   }, [selected, activeQuery]);
 
-  function choose(videoId: string) {
-    setSelectedId(videoId);
-    setQuery("");
-    setActiveQuery("");
-    setPlayhead(0);
-    setNotice(null);
-  }
-
   async function onUpload(file: File) {
     setUploading(true);
     setNotice(null);
@@ -91,6 +85,8 @@ export function App() {
       setQuery("");
       setActiveQuery("");
       setPlayhead(0);
+      setSelectedTime(null);
+      setView("studio");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Upload failed.");
     } finally {
@@ -98,28 +94,28 @@ export function App() {
     }
   }
 
-  async function onDelete(videoId: string) {
+  function onSearch() {
+    setActiveQuery(query.trim());
+  }
+
+  async function remove(videoId: string) {
     const video = videos.find((item) => item.id === videoId);
     if (!video) return;
     if (!window.confirm(`Remove “${video.title}” from this library?`)) return;
     try {
       await deleteVideo(videoId);
-      setVideos((current) => current.filter((item) => item.id !== videoId));
-      if (selectedId === videoId) {
-        setSelectedId(null);
-        setMoments([]);
-      }
+      const remaining = videos.filter((item) => item.id !== videoId);
+      setVideos(remaining);
+      setSelectedId(remaining[0]?.id ?? null);
+      setMoments([]);
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Could not delete that video.");
     }
   }
 
-  function onSearch() {
-    setActiveQuery(query.trim());
-  }
-
   function onSeek(seconds: number) {
     const player = playerRef.current;
+    setSelectedTime(seconds);
     if (!player) return;
     player.currentTime = seconds;
     void player.play().catch(() => undefined);
@@ -128,51 +124,54 @@ export function App() {
 
   return (
     <div className="app">
-      <header className="topbar">
-        <div className="brand">
-          <span className="mark" aria-hidden="true" />
-          <div>
-            <strong>VisionSeek</strong>
-            <em>AI</em>
-          </div>
-        </div>
-        <p className="topbar-note">Local moment search for speech and scenes</p>
-        <span className={ffmpeg ? "pill ok" : "pill bad"}>{ffmpeg ? "FFmpeg ready" : "FFmpeg missing"}</span>
-      </header>
-      {notice ? (
-        <p className="banner" role="status">
-          {notice}
-        </p>
-      ) : null}
-      <main className="workspace">
-        <LibraryPane
-          videos={videos}
-          selectedId={selectedId}
-          interval={interval}
-          uploading={uploading}
-          onInterval={setIntervalSeconds}
-          onUpload={onUpload}
-          onSelect={choose}
-        />
-        <StagePane
-          video={selected}
-          query={query}
-          playhead={playhead}
-          playerRef={playerRef}
-          onQuery={setQuery}
-          onSearch={onSearch}
-          onTime={setPlayhead}
-          onDelete={onDelete}
-        />
-        <MomentPane
-          video={selected}
-          moments={moments}
-          query={activeQuery}
-          playhead={playhead}
-          loading={loadingMoments}
-          onSeek={onSeek}
-        />
+      <TopNav view={view} onView={setView} />
+      <main>
+        {view === "landing" ? <LandingView onStart={() => setView("upload")} /> : null}
+        {view === "upload" ? (
+          <UploadView
+            interval={interval}
+            uploading={uploading}
+            videos={videos}
+            notice={notice}
+            onInterval={setIntervalSeconds}
+            onUpload={onUpload}
+          />
+        ) : null}
+        {view === "studio" ? (
+          <StudioView
+            video={selected}
+            videos={videos}
+            moments={moments}
+            query={query}
+            playhead={playhead}
+            selectedTime={selectedTime}
+            loading={loadingMoments}
+            playerRef={playerRef}
+            onPick={(videoId) => {
+              setSelectedId(videoId);
+              setQuery("");
+              setActiveQuery("");
+              setPlayhead(0);
+              setSelectedTime(null);
+            }}
+            onQuery={setQuery}
+            onSearch={onSearch}
+            onTime={setPlayhead}
+            onSeek={onSeek}
+          />
+        ) : null}
       </main>
+      <footer className="site-foot">
+        <span>Powered by Whisper, BLIP, and MiniLM</span>
+        {selected ? (
+          <button type="button" className="text-button" onClick={() => remove(selected.id)}>
+            Remove current video
+          </button>
+        ) : (
+          <span />
+        )}
+        <span>VisionSeek local studio</span>
+      </footer>
     </div>
   );
 }
